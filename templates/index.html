@@ -3,140 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Food Classifier - AI Food Recognition</title>
+    <title>Food Finder - AI-Powered Food Recognition</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#38e07b",
+                        "background-light": "#f6f8f7",
+                        "background-dark": "#122017",
+                    },
+                    fontFamily: {
+                        'epilogue': ['Epilogue', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+            font-family: 'Epilogue', sans-serif;
         }
 
-        .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 600px;
-            width: 100%;
-            padding: 40px;
+        /* Progress bar animation */
+        .progress-bar {
+            position: relative;
+            height: 8px;
+            background-color: rgba(56, 224, 123, 0.2);
+            border-radius: 9999px;
+            overflow: hidden;
         }
 
-        h1 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 2em;
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background-color: #38e07b;
+            width: var(--progress-width, 0%);
+            transition: width 0.5s ease-in-out;
+            border-radius: 9999px;
         }
 
-        .subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 0.9em;
+        /* Fade in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .upload-area {
-            border: 3px dashed #667eea;
-            border-radius: 15px;
-            padding: 40px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            background: #f8f9ff;
-            margin-bottom: 20px;
+        .result-card {
+            animation: fadeIn 0.3s ease-out forwards;
+            opacity: 0;
         }
 
-        .upload-area:hover {
-            border-color: #764ba2;
-            background: #f0f1ff;
-        }
+        .result-card:nth-child(1) { animation-delay: 0.1s; }
+        .result-card:nth-child(2) { animation-delay: 0.2s; }
+        .result-card:nth-child(3) { animation-delay: 0.3s; }
+        .result-card:nth-child(4) { animation-delay: 0.4s; }
+        .result-card:nth-child(5) { animation-delay: 0.5s; }
 
-        .upload-area.dragover {
-            border-color: #764ba2;
-            background: #e8e9ff;
-            transform: scale(1.02);
-        }
-
-        .upload-icon {
-            font-size: 3em;
-            margin-bottom: 10px;
-        }
-
-        .upload-text {
-            color: #666;
-            font-size: 1.1em;
-            margin-bottom: 10px;
-        }
-
-        .upload-subtext {
-            color: #999;
-            font-size: 0.9em;
-        }
-
-        input[type="file"] {
-            display: none;
-        }
-
-        .preview-container {
-            display: none;
-            margin: 20px 0;
-            text-align: center;
-        }
-
-        .preview-container img {
-            max-width: 100%;
-            max-height: 300px;
-            border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-        }
-
-        .analyze-btn {
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 1.1em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: none;
-        }
-
-        .analyze-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .analyze-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .loading {
-            display: none;
-            text-align: center;
-            margin: 20px 0;
-        }
-
+        /* Loading spinner */
         .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #667eea;
+            border: 3px solid rgba(56, 224, 123, 0.2);
+            border-top: 3px solid #38e07b;
             border-radius: 50%;
             width: 40px;
             height: 40px;
             animation: spin 1s linear infinite;
-            margin: 0 auto;
         }
 
         @keyframes spin {
@@ -144,194 +87,252 @@
             100% { transform: rotate(360deg); }
         }
 
-        .results {
-            display: none;
-            margin-top: 30px;
-        }
-
-        .results h2 {
-            color: #333;
-            margin-bottom: 15px;
-            font-size: 1.5em;
-        }
-
-        .prediction-item {
-            background: #f8f9ff;
-            padding: 15px;
-            margin-bottom: 10px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        /* Upload area hover effect */
+        .upload-zone {
             transition: all 0.3s ease;
         }
 
-        .prediction-item:hover {
-            transform: translateX(5px);
-            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.2);
+        .upload-zone:hover {
+            transform: scale(1.01);
         }
 
-        .prediction-name {
-            font-weight: bold;
-            color: #333;
-            font-size: 1.1em;
-        }
-
-        .prediction-confidence {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-weight: bold;
-        }
-
-        .confidence-bar {
-            height: 8px;
-            background: #e0e0e0;
-            border-radius: 4px;
-            margin-top: 8px;
-            overflow: hidden;
-        }
-
-        .confidence-fill {
-            height: 100%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            transition: width 0.5s ease;
-        }
-
-        .error-message {
-            background: #ffebee;
-            color: #c62828;
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 20px;
-            display: none;
-        }
-
-        .reset-btn {
-            width: 100%;
-            padding: 12px;
-            background: #6c757d;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 1em;
-            cursor: pointer;
-            margin-top: 20px;
-            transition: all 0.3s ease;
-            display: none;
-        }
-
-        .reset-btn:hover {
-            background: #5a6268;
-            transform: translateY(-2px);
+        .upload-zone.dragover {
+            border-color: #38e07b;
+            background-color: rgba(56, 224, 123, 0.05);
         }
     </style>
 </head>
-<body>
-    <div class="container">
-        <h1>🍕 Food Classifier</h1>
-        <p class="subtitle">AI-powered food recognition - Upload a photo and identify your food!</p>
+<body class="bg-background-dark min-h-screen">
 
-        <div class="upload-area" id="uploadArea">
-            <div class="upload-icon">📸</div>
-            <div class="upload-text">Click to upload photo</div>
-            <div class="upload-subtext">or drag and drop</div>
-            <input type="file" id="fileInput" accept="image/*">
+    <!-- Main Container -->
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+                🍕 Food Finder
+            </h1>
+            <p class="text-gray-300 text-lg">
+                AI-powered food recognition - Upload a photo and identify your food instantly!
+            </p>
         </div>
 
-        <div class="preview-container" id="previewContainer">
-            <img id="preview" src="" alt="Preview">
+        <!-- Upload Section -->
+        <div id="uploadSection" class="bg-white rounded-3xl shadow-2xl p-8 mb-8">
+
+            <!-- Upload Zone -->
+            <div id="uploadZone" class="upload-zone border-3 border-dashed border-gray-300 rounded-2xl p-12 text-center cursor-pointer bg-background-light">
+                <input type="file" id="fileInput" accept="image/*,.webp" class="hidden">
+
+                <div id="uploadPrompt">
+                    <span class="material-symbols-outlined text-6xl text-gray-400 mb-4 block">
+                        add_photo_alternate
+                    </span>
+                    <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                        Click to upload or drag and drop
+                    </h3>
+                    <p class="text-gray-500">
+                        PNG, JPG, JPEG, GIF, BMP, WEBP (max 16MB)
+                    </p>
+                </div>
+
+                <!-- Image Preview -->
+                <div id="imagePreview" class="hidden">
+                    <img id="previewImage" src="" alt="Preview" class="max-w-full max-h-96 mx-auto rounded-xl shadow-lg mb-4">
+                    <p id="fileName" class="text-gray-600 font-medium"></p>
+                    <p id="fileSize" class="text-gray-500 text-sm"></p>
+                </div>
+            </div>
+
+            <!-- Analyze Button -->
+            <button id="analyzeBtn" class="hidden w-full mt-6 bg-primary hover:bg-green-500 text-white font-bold py-4 px-6 rounded-xl transition duration-300 transform hover:scale-105 shadow-lg text-lg">
+                <span class="material-symbols-outlined inline-block mr-2 align-middle">
+                    search
+                </span>
+                Analyze Food
+            </button>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden text-center mt-6">
+                <div class="spinner mx-auto mb-4"></div>
+                <p class="text-gray-600 font-medium">Analyzing your food...</p>
+                <p class="text-gray-500 text-sm mt-2">This may take a few seconds</p>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="hidden mt-6 bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl">
+                <div class="flex items-center">
+                    <span class="material-symbols-outlined mr-2">
+                        error
+                    </span>
+                    <span id="errorText"></span>
+                </div>
+            </div>
         </div>
 
-        <button class="analyze-btn" id="analyzeBtn">🔍 Analyze</button>
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden">
 
-        <div class="loading" id="loading">
-            <div class="spinner"></div>
-            <p style="margin-top: 10px; color: #666;">Analyzing...</p>
+            <!-- Results Header -->
+            <div class="bg-white rounded-3xl shadow-2xl p-8 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">
+                        <span class="material-symbols-outlined inline-block mr-2 align-middle text-primary">
+                            restaurant
+                        </span>
+                        Results
+                    </h2>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-500">Processing Time</p>
+                        <p id="processingTime" class="text-lg font-semibold text-gray-700">--ms</p>
+                    </div>
+                </div>
+
+                <!-- Uploaded Image Preview in Results -->
+                <div class="mb-6">
+                    <img id="resultImage" src="" alt="Analyzed food" class="w-full max-h-80 object-cover rounded-xl shadow-md">
+                </div>
+
+                <!-- Results Cards -->
+                <div id="resultsCards" class="space-y-4">
+                    <!-- Results will be dynamically inserted here -->
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-4 mt-8">
+                    <button id="newAnalysisBtn" class="flex-1 bg-primary hover:bg-green-500 text-white font-bold py-3 px-6 rounded-xl transition duration-300 shadow-md">
+                        <span class="material-symbols-outlined inline-block mr-2 align-middle">
+                            refresh
+                        </span>
+                        New Analysis
+                    </button>
+                    <button id="shareBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-xl transition duration-300 shadow-md">
+                        <span class="material-symbols-outlined inline-block mr-2 align-middle">
+                            share
+                        </span>
+                        Share Results
+                    </button>
+                </div>
+            </div>
+
+            <!-- Confidence Level Info -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                    <span class="material-symbols-outlined inline-block mr-2 align-middle text-primary">
+                        info
+                    </span>
+                    About Confidence Levels
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                    <div class="flex items-center">
+                        <span class="w-3 h-3 rounded-full bg-green-500 mr-2"></span>
+                        <span class="text-gray-700"><strong>≥90%:</strong> Very High Confidence</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="w-3 h-3 rounded-full bg-blue-500 mr-2"></span>
+                        <span class="text-gray-700"><strong>70-90%:</strong> High Confidence</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="w-3 h-3 rounded-full bg-yellow-500 mr-2"></span>
+                        <span class="text-gray-700"><strong>50-70%:</strong> Medium Confidence</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="w-3 h-3 rounded-full bg-red-500 mr-2"></span>
+                        <span class="text-gray-700"><strong>&lt;50%:</strong> Low Confidence</span>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="error-message" id="errorMessage"></div>
-
-        <div class="results" id="results">
-            <h2>📊 Results</h2>
-            <div id="predictionsList"></div>
+        <!-- Footer -->
+        <div class="text-center mt-12 text-gray-400 text-sm">
+            <p>Powered by TensorFlow Lite | Google AIY Vision Food Classifier</p>
+            <p class="mt-2">2024 food categories • INT8 Quantized Model • 192x192 input</p>
         </div>
-
-        <button class="reset-btn" id="resetBtn">Upload New Photo</button>
     </div>
 
     <script>
-        const uploadArea = document.getElementById('uploadArea');
+        // DOM Elements
+        const uploadZone = document.getElementById('uploadZone');
         const fileInput = document.getElementById('fileInput');
-        const previewContainer = document.getElementById('previewContainer');
-        const preview = document.getElementById('preview');
+        const uploadPrompt = document.getElementById('uploadPrompt');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImage = document.getElementById('previewImage');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
         const analyzeBtn = document.getElementById('analyzeBtn');
-        const loading = document.getElementById('loading');
-        const results = document.getElementById('results');
-        const predictionsList = document.getElementById('predictionsList');
+        const loadingState = document.getElementById('loadingState');
         const errorMessage = document.getElementById('errorMessage');
-        const resetBtn = document.getElementById('resetBtn');
+        const errorText = document.getElementById('errorText');
+        const uploadSection = document.getElementById('uploadSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsCards = document.getElementById('resultsCards');
+        const resultImage = document.getElementById('resultImage');
+        const processingTime = document.getElementById('processingTime');
+        const newAnalysisBtn = document.getElementById('newAnalysisBtn');
+        const shareBtn = document.getElementById('shareBtn');
 
         let selectedFile = null;
 
-        // Click on upload area
-        uploadArea.addEventListener('click', () => fileInput.click());
+        // Click to upload
+        uploadZone.addEventListener('click', () => {
+            fileInput.click();
+        });
 
         // File selection
-        fileInput.addEventListener('change', handleFileSelect);
-
-        // Drag & Drop
-        uploadArea.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadArea.classList.add('dragover');
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
         });
 
-        uploadArea.addEventListener('dragleave', () => {
-            uploadArea.classList.remove('dragover');
+        // Drag and drop
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
         });
 
-        uploadArea.addEventListener('drop', (e) => {
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
             e.preventDefault();
-            uploadArea.classList.remove('dragover');
+            uploadZone.classList.remove('dragover');
             const file = e.dataTransfer.files[0];
             if (file && file.type.startsWith('image/')) {
                 handleFile(file);
             }
         });
 
-        function handleFileSelect(e) {
-            const file = e.target.files[0];
-            if (file) {
-                handleFile(file);
-            }
-        }
-
+        // Handle file selection
         function handleFile(file) {
             selectedFile = file;
 
             // Show preview
             const reader = new FileReader();
             reader.onload = (e) => {
-                preview.src = e.target.result;
-                previewContainer.style.display = 'block';
-                analyzeBtn.style.display = 'block';
-                results.style.display = 'none';
-                errorMessage.style.display = 'none';
-                resetBtn.style.display = 'none';
+                previewImage.src = e.target.result;
+                fileName.textContent = file.name;
+                fileSize.textContent = `${(file.size / 1024).toFixed(2)} KB`;
+
+                uploadPrompt.classList.add('hidden');
+                imagePreview.classList.remove('hidden');
+                analyzeBtn.classList.remove('hidden');
+                errorMessage.classList.add('hidden');
             };
             reader.readAsDataURL(file);
         }
 
-        // Analyze button
+        // Analyze button click
         analyzeBtn.addEventListener('click', async () => {
             if (!selectedFile) return;
 
             // Update UI
-            analyzeBtn.disabled = true;
-            loading.style.display = 'block';
-            results.style.display = 'none';
-            errorMessage.style.display = 'none';
+            analyzeBtn.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
 
             // Create FormData
             const formData = new FormData();
@@ -346,60 +347,175 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    displayResults(data.predictions);
+                    displayResults(data);
                 } else {
-                    showError(data.error || 'An error occurred');
+                    showError(data.error || 'An error occurred during prediction');
+                    analyzeBtn.classList.remove('hidden');
                 }
             } catch (error) {
                 showError('Error connecting to server: ' + error.message);
+                analyzeBtn.classList.remove('hidden');
             } finally {
-                loading.style.display = 'none';
-                analyzeBtn.disabled = false;
-                resetBtn.style.display = 'block';
+                loadingState.classList.add('hidden');
             }
         });
 
-        function displayResults(predictions) {
-            predictionsList.innerHTML = '';
+        // Display results
+        function displayResults(data) {
+            // Hide upload section, show results
+            uploadSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
 
-            predictions.forEach((pred, index) => {
-                const item = document.createElement('div');
-                item.className = 'prediction-item';
-                item.style.animationDelay = `${index * 0.1}s`;
+            // Set result image
+            resultImage.src = previewImage.src;
 
-                const confidence = (pred.confidence * 100).toFixed(2);
+            // Set processing time
+            processingTime.textContent = `${data.processing_time_ms}ms`;
 
-                item.innerHTML = `
-                    <div style="flex: 1;">
-                        <div class="prediction-name">${pred.class_name}</div>
-                        <div class="confidence-bar">
-                            <div class="confidence-fill" style="width: ${confidence}%"></div>
-                        </div>
-                    </div>
-                    <div class="prediction-confidence">${confidence}%</div>
-                `;
+            // Clear previous results
+            resultsCards.innerHTML = '';
 
-                predictionsList.appendChild(item);
+            // Create result cards
+            data.predictions.forEach((pred, index) => {
+                const card = createResultCard(pred, index);
+                resultsCards.appendChild(card);
             });
 
-            results.style.display = 'block';
+            // Scroll to results
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        // Create result card
+        function createResultCard(prediction, index) {
+            const card = document.createElement('div');
+            card.className = 'result-card bg-background-light rounded-xl p-6 border-2 border-gray-200 hover:border-primary transition-all duration-300';
+
+            const confidence = prediction.confidence_percent;
+            const isTopMatch = index === 0;
+
+            // Determine badge and points based on position and confidence
+            let badge = '';
+            let points = 0;
+            let badgeColor = 'bg-gray-500';
+
+            if (isTopMatch) {
+                if (confidence >= 90) {
+                    badge = 'Top Match';
+                    points = 50;
+                    badgeColor = 'bg-green-500';
+                } else if (confidence >= 70) {
+                    badge = 'Top Match';
+                    points = 50;
+                    badgeColor = 'bg-blue-500';
+                } else if (confidence >= 50) {
+                    badge = 'Top Match';
+                    points = 50;
+                    badgeColor = 'bg-yellow-500';
+                } else {
+                    badge = 'Top Match';
+                    points = 50;
+                    badgeColor = 'bg-red-500';
+                }
+            } else {
+                badge = 'Possible Match';
+                points = index === 1 ? 25 : 10;
+                badgeColor = 'bg-gray-500';
+            }
+
+            card.innerHTML = `
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="${badgeColor} text-white text-xs font-bold px-3 py-1 rounded-full">
+                                ${badge}
+                            </span>
+                            ${isTopMatch ? '<span class="material-symbols-outlined text-primary">verified</span>' : ''}
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800">
+                            ${prediction.class_name}
+                        </h3>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-primary">
+                            ${confidence.toFixed(2)}%
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            +${points} pts
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-bar" style="--progress-width: ${confidence}%;"></div>
+
+                ${isTopMatch ? `
+                <div class="mt-4 text-sm text-gray-600">
+                    <p><strong>Class ID:</strong> ${prediction.class_id}</p>
+                </div>
+                ` : ''}
+            `;
+
+            return card;
+        }
+
+        // Show error
         function showError(message) {
-            errorMessage.textContent = message;
-            errorMessage.style.display = 'block';
+            errorText.textContent = message;
+            errorMessage.classList.remove('hidden');
         }
 
-        // Reset button
-        resetBtn.addEventListener('click', () => {
+        // New analysis button
+        newAnalysisBtn.addEventListener('click', () => {
+            // Reset everything
             selectedFile = null;
             fileInput.value = '';
-            previewContainer.style.display = 'none';
-            analyzeBtn.style.display = 'none';
-            results.style.display = 'none';
-            errorMessage.style.display = 'none';
-            resetBtn.style.display = 'none';
+
+            // Reset UI
+            uploadPrompt.classList.remove('hidden');
+            imagePreview.classList.add('hidden');
+            analyzeBtn.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+            resultsSection.classList.add('hidden');
+            uploadSection.classList.remove('hidden');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
+
+        // Share button
+        shareBtn.addEventListener('click', async () => {
+            const resultsText = Array.from(resultsCards.children)
+                .map((card, index) => {
+                    const name = card.querySelector('h3').textContent;
+                    const confidence = card.querySelector('.text-2xl').textContent;
+                    return `${index + 1}. ${name} - ${confidence}`;
+                })
+                .join('\n');
+
+            const shareText = `🍕 Food Finder Results:\n\n${resultsText}\n\nPowered by AI Food Recognition`;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'Food Finder Results',
+                        text: shareText
+                    });
+                } catch (error) {
+                    // User cancelled or error occurred
+                    copyToClipboard(shareText);
+                }
+            } else {
+                copyToClipboard(shareText);
+            }
+        });
+
+        // Copy to clipboard fallback
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Results copied to clipboard!');
+            }).catch(() => {
+                alert('Unable to share results');
+            });
+        }
     </script>
 </body>
 </html>

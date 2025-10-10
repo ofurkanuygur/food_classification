@@ -18,7 +18,7 @@ logger = logging.getLogger('FlaskApp')
 # Configuration
 app.config['UPLOAD_FOLDER'] = 'uploads'
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
-ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'bmp'}
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'}
 
 # Create upload folder
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
@@ -63,7 +63,7 @@ def predict():
 
     if not allowed_file(file.filename):
         logger.warning(f"[REQ-{request_id}] Invalid file format: {file.filename}")
-        return jsonify({'error': 'Invalid file format. Only PNG, JPG, JPEG, GIF, BMP are supported.'}), 400
+        return jsonify({'error': 'Invalid file format. Only PNG, JPG, JPEG, GIF, BMP, WEBP are supported.'}), 400
 
     try:
         # Save file
