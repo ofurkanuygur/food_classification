@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  food-classifier:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: food-classifier-app
+    ports:
+      - "5001:5001"
+    volumes:
+      # Upload edilen dosyaları kalıcı tutmak için (opsiyonel)
+      - ./uploads:/app/uploads
+      # Logları local'de görmek için (opsiyonel)
+      - ./logs:/app/logs
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5001/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
