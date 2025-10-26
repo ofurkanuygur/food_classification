@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Food Wars: The Chaotic Kitchen 💀</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --success: #95E1D3;
+            --warning: #FFE66D;
+            --dark: #2C3E50;
+            --light: #ECF0F1;
+            --common: #B0BEC5;
+            --rare: #42A5F5;
+            --epic: #AB47BC;
+            --legendary: #FFD700;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Particle Background */
+        #particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            50% { transform: translateY(-100px) translateX(50px); }
+        }
+
+        /* Login Screen */
+        #loginScreen {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 1000;
+            transition: opacity 0.5s;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .login-box h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .login-box p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* Main Game Container */
+        #gameContainer {
+            display: none;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2C3E50;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .xp-bar {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .xp-bar-container {
+            height: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4 0%, #44A08D 100%);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .streak-badge {
+            background: linear-gradient(135deg, #FF6B6B 0%, #EE5A6F 100%);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2em;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 15px 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            transform: scale(1.05);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Scan Tab */
+        .scan-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .drop-zone {
+            border: 3px dashed rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            padding: 60px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 20px 0;
+        }
+
+        .drop-zone:hover {
+            border-color: white;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .drop-zone.dragging {
+            border-color: #4ECDC4;
+            background: rgba(78, 205, 196, 0.1);
+        }
+
+        #preview {
+            max-width: 500px;
+            max-height: 400px;
+            border-radius: 15px;
+            margin: 20px auto;
+            display: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Results */
+        .results-container {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .reward-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            animation: bounceIn 0.5s;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .rarity-badge {
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+            margin: 10px;
+        }
+
+        .rarity-common { background: var(--common); color: white; }
+        .rarity-rare { background: var(--rare); color: white; }
+        .rarity-epic { background: var(--epic); color: white; }
+        .rarity-legendary { background: var(--legendary); color: #2C3E50; }
+
+        /* World Map */
+        .world-map {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .region-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .region-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .region-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .region-emoji {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+
+        .region-progress {
+            margin-top: 15px;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .region-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4 0%, #44A08D 100%);
+            transition: width 0.5s;
+        }
+
+        /* Achievements */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .achievement-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .achievement-card.unlocked {
+            background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            transform: scale(1.05);
+        }
+
+        .achievement-card.locked {
+            opacity: 0.5;
+        }
+
+        .achievement-emoji {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /* Collection */
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .food-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .food-card:hover {
+            transform: scale(1.05);
+        }
+
+        .food-card.common { border-color: var(--common); }
+        .food-card.rare { border-color: var(--rare); }
+        .food-card.epic { border-color: var(--epic); }
+        .food-card.legendary { border-color: var(--legendary); box-shadow: 0 0 20px var(--legendary); }
+
+        /* Leaderboard */
+        .leaderboard {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        .leaderboard-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .leaderboard-item.rank-1 { background: linear-gradient(90deg, #FFD700 0%, #FFA500 50%, rgba(255, 255, 255, 0.1) 100%); }
+        .leaderboard-item.rank-2 { background: linear-gradient(90deg, #C0C0C0 0%, #A8A8A8 50%, rgba(255, 255, 255, 0.1) 100%); }
+        .leaderboard-item.rank-3 { background: linear-gradient(90deg, #CD7F32 0%, #B8860B 50%, rgba(255, 255, 255, 0.1) 100%); }
+
+        .rank-badge {
+            font-size: 2em;
+            font-weight: bold;
+            min-width: 50px;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            animation: bounceIn 0.5s;
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .top-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .xp-bar {
+                min-width: 100%;
+            }
+
+            .login-box {
+                margin: 20px;
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Background -->
+    <div id="particles"></div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen">
+        <div class="login-box">
+            <h1>🎮 Food Quest</h1>
+            <p>Global Cuisine Adventure</p>
+            <p style="font-size: 1em; opacity: 0.7;">Scan foods, collect them all, and become a Culinary Master!</p>
+            <input type="text" id="usernameInput" placeholder="Enter your username" maxlength="20">
+            <div>
+                <button class="btn btn-primary" onclick="createUser()">🚀 Start Adventure</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Container -->
+    <div id="gameContainer">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="user-info">
+                <div class="level-badge">
+                    Lv. <span id="userLevel">1</span>
+                </div>
+                <div>
+                    <h2 id="username"></h2>
+                    <small style="opacity: 0.7;">Rank #<span id="userRank">-</span></small>
+                </div>
+            </div>
+            <div class="xp-bar">
+                <div>XP: <span id="currentXP">0</span> / <span id="nextLevelXP">100</span></div>
+                <div class="xp-bar-container">
+                    <div class="xp-bar-fill" id="xpBarFill" style="width: 0%">
+                        <span id="xpPercent">0%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="streak-badge">
+                🔥 <span id="streakDays">0</span> Day Streak
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('scan')">📸 Scan</button>
+            <button class="nav-tab" onclick="switchTab('map')">🗺️ World Map</button>
+            <button class="nav-tab" onclick="switchTab('achievements')">🏆 Achievements</button>
+            <button class="nav-tab" onclick="switchTab('collection')">📚 Collection</button>
+            <button class="nav-tab" onclick="switchTab('leaderboard')">👑 Leaderboard</button>
+        </div>
+
+        <!-- Scan Tab -->
+        <div id="scanTab" class="tab-content active">
+            <div class="scan-container">
+                <h2>📸 Scan Food & Earn Rewards!</h2>
+                <p>Upload a photo of any food to identify it and earn XP!</p>
+
+                <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <h3>Click or Drag & Drop</h3>
+                    <p>📁 PNG, JPG, JPEG, GIF, BMP, WEBP (Max 16MB)</p>
+                </div>
+
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                <img id="preview" alt="Preview">
+
+                <button class="btn btn-primary" id="scanBtn" style="display: none;" onclick="scanFood()">
+                    🔍 Analyze Food
+                </button>
+
+                <div class="loading" id="loading" style="display: none;"></div>
+
+                <div class="results-container" id="resultsContainer">
+                    <!-- Results will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- World Map Tab -->
+        <div id="mapTab" class="tab-content">
+            <h2 style="margin-bottom: 20px;">🗺️ Explore the World</h2>
+            <div class="world-map" id="worldMap">
+                <!-- Regions will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Achievements Tab -->
+        <div id="achievementsTab" class="tab-content">
+            <h2 style="margin-bottom: 20px;">🏆 Achievements (<span id="achievementCount">0/0</span>)</h2>
+            <div class="achievements-grid" id="achievementsGrid">
+                <!-- Achievements will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Collection Tab -->
+        <div id="collectionTab" class="tab-content">
+            <h2 style="margin-bottom: 20px;">📚 Food Collection (<span id="collectionCount">0</span> unique)</h2>
+            <div class="collection-grid" id="collectionGrid">
+                <!-- Collection will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Leaderboard Tab -->
+        <div id="leaderboardTab" class="tab-content">
+            <div class="leaderboard">
+                <h2 style="margin-bottom: 20px;">👑 Global Leaderboard</h2>
+                <div id="leaderboardList">
+                    <!-- Leaderboard will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Up Modal -->
+    <div class="modal" id="levelUpModal">
+        <div class="modal-content">
+            <h1 style="font-size: 4em;">🎉</h1>
+            <h2>LEVEL UP!</h2>
+            <p style="font-size: 2em; margin: 20px 0;">Level <span id="newLevel"></span></p>
+            <button class="btn btn-primary" onclick="closeLevelUpModal()">Continue</button>
+        </div>
+    </div>
+
+    <!-- Achievement Unlocked Modal -->
+    <div class="modal" id="achievementModal">
+        <div class="modal-content">
+            <h1 id="achievementEmoji" style="font-size: 4em;"></h1>
+            <h2>Achievement Unlocked!</h2>
+            <h3 id="achievementName"></h3>
+            <p id="achievementDesc"></p>
+            <p style="color: #FFD700; font-size: 1.5em; margin: 10px 0;">+<span id="achievementXP"></span> XP</p>
+            <button class="btn btn-primary" onclick="closeAchievementModal()">Awesome!</button>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentUserId = null;
+
+        // Create particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = Math.random() * 5 + 2 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        // Create user
+        async function createUser() {
+            const username = document.getElementById('usernameInput').value.trim();
+
+            if (!username) {
+                alert('Please enter a username!');
+                return;
+            }
+
+            try {
+                const response = await fetch('/game/user/create', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentUserId = data.user_id;
+                    currentUser = data.username;
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('gameContainer').style.display = 'block';
+                    await loadUserData();
+                } else {
+                    alert(data.error || 'Username already exists!');
+                }
+            } catch (error) {
+                console.error('Error creating user:', error);
+                alert('Error creating user. Please try again.');
+            }
+        }
+
+        // Load user data
+        async function loadUserData() {
+            try {
+                const response = await fetch(`/game/user/${currentUserId}`);
+                const stats = await response.json();
+
+                document.getElementById('username').textContent = currentUser;
+                document.getElementById('userLevel').textContent = stats.level;
+                document.getElementById('userRank').textContent = stats.current_rank;
+                document.getElementById('currentXP').textContent = stats.xp;
+                document.getElementById('nextLevelXP').textContent = stats.xp_to_next_level;
+                document.getElementById('streakDays').textContent = stats.streak_days;
+
+                const xpPercent = (stats.xp / stats.xp_to_next_level) * 100;
+                document.getElementById('xpBarFill').style.width = xpPercent + '%';
+                document.getElementById('xpPercent').textContent = Math.round(xpPercent) + '%';
+
+                loadWorldMap(stats);
+                loadAchievements();
+                loadCollection();
+                loadLeaderboard();
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            }
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // File upload handling
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const scanBtn = document.getElementById('scanBtn');
+
+        fileInput.addEventListener('change', handleFileSelect);
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragging');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragging');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragging');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect();
+            }
+        });
+
+        function handleFileSelect() {
+            const file = fileInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    scanBtn.style.display = 'inline-block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Scan food
+        async function scanFood() {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('user_id', currentUserId);
+
+            document.getElementById('loading').style.display = 'inline-block';
+            scanBtn.disabled = true;
+
+            try {
+                const response = await fetch('/game/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data);
+                    await loadUserData();
+                } else {
+                    alert(data.error || 'Error scanning food');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error scanning food. Please try again.');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                scanBtn.disabled = false;
+            }
+        }
+
+        // Display results (WITH TROLL MODE ACTIVATED!)
+        function displayResults(data) {
+            const container = document.getElementById('resultsContainer');
+            const result = data.game_result;
+            const troll = data.troll_result || {};
+
+            // Use trolled name if available
+            const displayName = troll.trolled_name || data.predictions[0].class_name;
+            const originalName = troll.original_name || data.predictions[0].class_name;
+            const showTrolledName = displayName !== originalName;
+
+            let html = `
+                <div class="reward-card">
+                    <h2>🍴 ${displayName}</h2>
+                    ${showTrolledName ? `<p style="opacity: 0.6; font-size: 0.9em;">(Actually: ${originalName})</p>` : ''}
+                    <p>Confidence: ${data.predictions[0].confidence_percent.toFixed(2)}%</p>
+
+                    <!-- AI ROAST/REACTION -->
+                    ${troll.ai_reaction ? `
+                        <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin: 15px 0; border-left: 4px solid #FF6B6B;">
+                            <p style="font-size: 0.9em; font-style: italic; line-height: 1.6;">
+                                ${troll.ai_reaction}
+                            </p>
+                            <small style="opacity: 0.7;">- AI's Honest Opinion</small>
+                        </div>
+                    ` : ''}
+
+                    <!-- CHAOS EVENT -->
+                    ${troll.chaos_event ? `
+                        <div style="background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%); padding: 20px; border-radius: 15px; margin: 20px 0; animation: bounceIn 0.5s; box-shadow: 0 5px 20px rgba(255,107,107,0.4);">
+                            <h3 style="margin: 0; font-size: 1.3em;">${troll.chaos_event.name}</h3>
+                            <p style="margin: 10px 0 0 0;">${troll.chaos_event.description}</p>
+                        </div>
+                    ` : ''}
+
+                    <!-- RARITY & XP -->
+                    <div class="rarity-badge rarity-${result.rarity}">
+                        ${result.rarity.toUpperCase()} ${result.is_new_food ? '✨ NEW!' : ''}
+                    </div>
+
+                    <h3 style="margin-top: 20px; color: #4ECDC4;">
+                        +${result.xp_earned} XP
+                        ${troll.chaos_xp && troll.chaos_xp !== result.xp_earned ? `<span style="font-size: 0.7em; opacity: 0.7;">(${troll.base_xp} base + chaos)</span>` : ''}
+                    </h3>
+
+                    ${result.region !== 'international' ? `<p>📍 ${result.region.replace('_', ' ').toUpperCase()}</p>` : ''}
+
+                    <!-- STREAK MESSAGE -->
+                    ${troll.streak_message ? `
+                        <div style="background: rgba(255,107,107,0.2); padding: 10px; border-radius: 10px; margin: 15px 0;">
+                            <p style="font-size: 0.9em;">${troll.streak_message}</p>
+                        </div>
+                    ` : ''}
+
+                    <!-- SHARE BUTTONS -->
+                    <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn btn-secondary" onclick="shareMeme()" style="font-size: 0.9em;">
+                            📱 Share Meme
+                        </button>
+                        <button class="btn btn-secondary" onclick="shareViral()" style="font-size: 0.9em;">
+                            🔥 Share Results
+                        </button>
+                        <button class="btn btn-secondary" onclick="copyReaction()" style="font-size: 0.9em;">
+                            📋 Copy Roast
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+            container.style.display = 'block';
+
+            // Store for sharing
+            window.currentTrollResult = troll;
+            window.currentScanResult = result;
+            window.currentPrediction = data.predictions[0];
+
+            // Check for level up
+            if (result.leveled_up) {
+                showLevelUpModal(result.new_level);
+            }
+
+            // Check for achievements
+            if (result.new_achievements && result.new_achievements.length > 0) {
+                setTimeout(() => {
+                    showAchievementModal(result.new_achievements[0]);
+                }, result.leveled_up ? 2000 : 0);
+            }
+        }
+
+        // Share functions
+        function shareMeme() {
+            const troll = window.currentTrollResult;
+            if (!troll || !troll.meme_caption) {
+                alert('No meme available!');
+                return;
+            }
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Food Wars Result',
+                    text: troll.meme_caption
+                }).catch(() => copyToClipboard(troll.meme_caption));
+            } else {
+                copyToClipboard(troll.meme_caption);
+            }
+        }
+
+        function shareViral() {
+            const troll = window.currentTrollResult;
+            if (!troll || !troll.viral_share_text) {
+                alert('No share text available!');
+                return;
+            }
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Food Quest Update',
+                    text: troll.viral_share_text
+                }).catch(() => copyToClipboard(troll.viral_share_text));
+            } else {
+                copyToClipboard(troll.viral_share_text);
+            }
+        }
+
+        function copyReaction() {
+            const troll = window.currentTrollResult;
+            if (!troll || !troll.ai_reaction) {
+                alert('No reaction available!');
+                return;
+            }
+
+            copyToClipboard(troll.ai_reaction);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('📋 Copied to clipboard!');
+            }).catch(() => {
+                // Fallback
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('📋 Copied to clipboard!');
+            });
+        }
+
+        // Modals
+        function showLevelUpModal(level) {
+            document.getElementById('newLevel').textContent = level;
+            document.getElementById('levelUpModal').style.display = 'flex';
+        }
+
+        function closeLevelUpModal() {
+            document.getElementById('levelUpModal').style.display = 'none';
+        }
+
+        function showAchievementModal(achievement) {
+            document.getElementById('achievementEmoji').textContent = achievement.emoji;
+            document.getElementById('achievementName').textContent = achievement.name;
+            document.getElementById('achievementDesc').textContent = achievement.description;
+            document.getElementById('achievementXP').textContent = achievement.xp;
+            document.getElementById('achievementModal').style.display = 'flex';
+        }
+
+        function closeAchievementModal() {
+            document.getElementById('achievementModal').style.display = 'none';
+        }
+
+        // Load world map
+        async function loadWorldMap(stats) {
+            const response = await fetch('/game/regions');
+            const data = await response.json();
+
+            const container = document.getElementById('worldMap');
+            container.innerHTML = '';
+
+            Object.entries(data.regions).forEach(([key, region]) => {
+                const progress = stats.region_progress[key] || 0;
+                const isLocked = stats.level < region.unlock_level;
+
+                const card = document.createElement('div');
+                card.className = `region-card ${isLocked ? 'locked' : ''}`;
+                card.innerHTML = `
+                    <div class="region-emoji">${region.emoji}</div>
+                    <h3>${region.name}</h3>
+                    <p>${isLocked ? `🔒 Unlock at Level ${region.unlock_level}` : `${progress} foods discovered`}</p>
+                    <div class="region-progress">
+                        <div class="region-progress-bar" style="width: ${Math.min((progress / 20) * 100, 100)}%"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Load achievements
+        async function loadAchievements() {
+            const response = await fetch(`/game/achievements/${currentUserId}`);
+            const data = await response.json();
+
+            document.getElementById('achievementCount').textContent = `${data.unlocked}/${data.total}`;
+
+            const container = document.getElementById('achievementsGrid');
+            container.innerHTML = '';
+
+            data.achievements.forEach(achievement => {
+                const card = document.createElement('div');
+                card.className = `achievement-card ${achievement.unlocked ? 'unlocked' : 'locked'}`;
+                card.innerHTML = `
+                    <div class="achievement-emoji">${achievement.emoji}</div>
+                    <h4>${achievement.name}</h4>
+                    <p style="font-size: 0.9em; opacity: 0.8;">${achievement.description}</p>
+                    <p style="color: #FFD700; margin-top: 10px;">${achievement.xp} XP</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Load collection
+        async function loadCollection() {
+            const response = await fetch(`/game/collection/${currentUserId}`);
+            const data = await response.json();
+
+            document.getElementById('collectionCount').textContent = data.total_unique;
+
+            const container = document.getElementById('collectionGrid');
+            container.innerHTML = '';
+
+            if (data.collection.length === 0) {
+                container.innerHTML = '<p style="text-align: center; opacity: 0.7; padding: 40px;">No foods collected yet! Start scanning!</p>';
+                return;
+            }
+
+            data.collection.forEach(food => {
+                const card = document.createElement('div');
+                card.className = `food-card ${food.rarity}`;
+                card.innerHTML = `
+                    <h4>${food.name}</h4>
+                    <p style="font-size: 0.8em; opacity: 0.7;">${food.rarity}</p>
+                    <p style="font-size: 0.8em;">Found: ${food.times_found}x</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Load leaderboard
+        async function loadLeaderboard() {
+            const response = await fetch('/game/leaderboard?limit=50');
+            const data = await response.json();
+
+            const container = document.getElementById('leaderboardList');
+            container.innerHTML = '';
+
+            data.leaderboard.forEach(player => {
+                const item = document.createElement('div');
+                item.className = `leaderboard-item rank-${player.rank}`;
+                item.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div class="rank-badge">#${player.rank}</div>
+                        <div>
+                            <h3>${player.username} ${currentUser === player.username ? '(You)' : ''}</h3>
+                            <p style="opacity: 0.7;">Level ${player.level} • ${player.total_scans} scans • ${player.streak_days}🔥</p>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <h3>${player.xp.toLocaleString()} XP</h3>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Handle Enter key for username
+        document.getElementById('usernameInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                createUser();
+            }
+        });
+    </script>
+</body>
+</html>
